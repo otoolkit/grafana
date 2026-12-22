@@ -6,7 +6,9 @@
 
 - CLI: grafanatoolbox
 - 版本: 0.1.0（骨架）
-- 官网: https://otoolkit.github.io/#grafana
+- 官网: https://otoolkit.github.io/toolboxes/
+- AI 使用指南: https://otoolkit.github.io/ai-guide/
+- 站点总览: https://otoolkit.github.io/llms.txt
 - 公开 API: grafana_* / gftb_*；配置键前缀: GFTB_*
 - 基础层入口: lib/bootstrap.sh
 
