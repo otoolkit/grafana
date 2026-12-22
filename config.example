@@ -1,0 +1,14 @@
+# grafanatoolbox 配置样例。
+# 复制成 config 后修改；取值优先级：显式参数 > 环境变量 > 本文件 > 内置默认值。
+
+# ---- 目录 ----
+# GFTB_INSTANCE_DIR=$HOME/.grafanatoolbox/instances
+# GFTB_BACKUP_DIR=$HOME/.local/share/grafanatoolbox/backups
+# GFTB_COLLECT_DIR=$HOME/.local/share/grafanatoolbox/collect
+# GFTB_LOG_DIR=$HOME/.local/share/grafanatoolbox/logs
+
+# ---- 客户端 ----
+# GFTB_CLIENT=curl
+
+# ---- 操作留痕 ----
+# GFTB_LOG_KEEP_DAYS=30
