@@ -57,6 +57,12 @@ ai_recipes() {
 连通性探测	grafanatoolbox ping -i prod-grafana	请求 /api/health
 实例校验	grafanatoolbox instance validate prod-grafana	检查必填字段
 离线速查	grafanatoolbox cheat show dashboards	输出面板导出 API 示例
+状态总览	grafanatoolbox status --json	健康与版本
+数据源	grafanatoolbox datasources --json	不输出敏感字段
+仪表盘与目录	grafanatoolbox dashboards --json / folders --json	看板与文件夹清单
+告警规则	grafanatoolbox rules --json	规则清单
+组织用户	grafanatoolbox orgs --json / users --json	组织与成员角色
+生态联动	grafanatoolbox related --json	prometheus/k8s/linux/deps
 EOF
   return 0
 }

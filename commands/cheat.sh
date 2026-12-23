@@ -31,6 +31,8 @@ dashboards 面板清单与导出
 datasources 数据源
 users      组织与用户
 alerts     告警与通知
+ops        工具箱只读巡检命令
+related    OToolkit 生态联动
 EOF
   return 0
 }
@@ -68,8 +70,23 @@ curl -s -H "Authorization: Bearer $GRAFANA_TOKEN" http://127.0.0.1:3000/api/v1/p
 curl -s -H "Authorization: Bearer $GRAFANA_TOKEN" http://127.0.0.1:3000/api/v1/provisioning/contact-points
 EOF
       ;;
+    ops)
+      cat <<'EOF'
+grafanatoolbox status --json
+grafanatoolbox datasources --json
+grafanatoolbox dashboards --json
+grafanatoolbox rules --json
+grafanatoolbox users --json
+EOF
+      ;;
+    related)
+      cat <<'EOF'
+grafanatoolbox related --json
+grafanatoolbox related
+EOF
+      ;;
     *)
-      grafana_suggest_action "$__topic" health dashboards datasources users alerts
+      grafana_suggest_action "$__topic" health dashboards datasources users alerts ops related
       return "$SK_USAGE"
       ;;
   esac

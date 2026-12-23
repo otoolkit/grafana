@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Grafana 运维工具箱。
 
-> 当前版本 **0.1.0（骨架）**：公共工程骨架、实例配置、基础巡检/探测、扩展与嵌入接口已就绪。
+> 当前版本 **0.2.0**：新增 Grafana HTTP API 领域命令（status/datasources/dashboards/rules/orgs/users/folders），支持 Bearer Token 凭证安全请求、数据源敏感字段过滤与 OToolkit 生态联动。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -23,6 +23,15 @@
     ./bin/grafanatoolbox info
     ./bin/grafanatoolbox ping
 
+    ./bin/grafanatoolbox status --json
+    ./bin/grafanatoolbox datasources --json
+    ./bin/grafanatoolbox dashboards --json
+    ./bin/grafanatoolbox rules --json
+    ./bin/grafanatoolbox orgs --json
+    ./bin/grafanatoolbox users --json
+    ./bin/grafanatoolbox folders --json
+    ./bin/grafanatoolbox related --json
+
 ## 命令
 
 | 命令 | 说明 |
@@ -36,9 +45,37 @@
 | `info [-i NAME]` | 工具箱与实例概况（只读） |
 | `ping [-i NAME]` | 实例连通性/可用性探测 |
 | `health [scope] [--json]` | 基础健康巡检（退出码 1 表示有 FAIL） |
+| `status [-i NAME] [--json]` | Grafana 健康与版本信息 |
+| `datasources [-i NAME] [--json]` | 列出数据源（不输出密码/敏感字段） |
+| `dashboards [--limit N] [--json]` | 搜索/列出仪表盘 |
+| `rules [-i NAME] [--json]` | 列出告警规则 |
+| `orgs [-i NAME] [--json]` | 列出组织 |
+| `users [-i NAME] [--json]` | 列出当前组织用户 |
+| `folders [--limit N] [--json]` | 列出文件夹 |
+| `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
 | `api` | 打印公开 API |
+
+## 安全约定
+
+- 新命令均为只读 HTTP API 查询，不修改 Grafana 配置。
+- 若配置了实例凭证文件，第一行作为 Bearer Token，通过 `curl --config` 临时文件（600 权限，用后删除）传递，不出现在命令行参数与日志中。
+- `datasources` 只输出 name/type/url/uid/isDefault/readOnly 字段，不返回 password/basicAuthPassword/secureJsonData 等敏感字段。
+- 依赖 `jq` 解析 JSON；工具查找顺序遵循 deps 约定：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `GFTB_DEPS_DIR/bin` → `PATH`。
+
+## 与 OToolkit 生态联动
+
+- 离线依赖：`otoolkit/deps` v0.1.0 提供 `jq`/`curl` 等基础工具；设置 `OTOOLKIT_DEPS_DIR` 后可被优先发现。
+- 相关工具箱：`prometheus`（指标与告警数据源）、`k8s`（集群监控栈）、`linux`（宿主机巡检）；运行 `grafanatoolbox related --json` 查看安装状态。
+- 跨项目文档：[工具箱矩阵](https://otoolkit.github.io/toolboxes/) · [离线使用指南](https://otoolkit.github.io/usage/) · [AI 指南](https://otoolkit.github.io/ai-guide/)。
+
+## 典型使用场景
+
+1. 实例体检：`status --json` 查看数据库/版本/commit，`datasources --json` 核对 Prometheus 数据源。
+2. 资产盘点：`dashboards --json` + `folders --json` 列出看板与目录，`rules --json` 盘点告警规则。
+3. 权限巡检：`orgs --json` 与 `users --json` 核对组织与成员角色。
+4. 生态联动：`related --json` 给出 prometheus/k8s/linux/deps 联动建议。
 
 ## 实例配置
 
@@ -59,6 +96,7 @@
     bin/grafanatoolbox             入口
     lib/bootstrap.sh       基础层入口（embed / use_toolbox 引用这一层）
     lib/grafana.sh        领域 API（grafana_*）
+    lib/grafana_query.sh  领域查询辅助层（实例装载/安全请求）
     lib/registry.sh        命令元数据（gftb_cmd）
     lib/app.sh             应用装配层
     lib/interactive.sh     交互菜单 + REPL

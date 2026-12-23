@@ -5,7 +5,7 @@
 ## 入口
 
 - CLI: grafanatoolbox
-- 版本: 0.1.0（骨架）
+- 版本: 0.2.0（领域命令扩展版）
 - 官网: https://otoolkit.github.io/toolboxes/
 - 离线使用指南: https://otoolkit.github.io/usage/
 - 离线人工使用: 直接运行 `grafanatoolbox` 进入交互菜单；--help / doctor / cheat 离线可用，无需联网与 AI
@@ -19,6 +19,8 @@
 version / doctor / llms / ai [guide|commands|recipes] / cheat [list|show TOPIC]
 instance list|path|show|add|use|current|remove|validate
 info [-i NAME] / ping [-i NAME] / health [scope] [--json]
+status / datasources / dashboards [--limit N] / rules / orgs / users / folders [--limit N] / related
+（领域命令均支持 -i INSTANCE 与 --json）
 extend / embed / api
 
 ## 用法约定
@@ -32,6 +34,12 @@ extend / embed / api
 
 0 成功；1 一般错误/巡检 FAIL；2 用法错；3 前置不满足；4 网络失败；5 校验失败。
 
-## 当前骨架范围
+## 当前范围
 
-Grafana 实例配置与探测、数据源健康、面板清单/导出、组织/用户/权限审计、告警规则检查与配置审计。
+已实现：实例配置与探测、HTTP API 只读领域命令（status/datasources/dashboards/rules/orgs/users/folders）、related 生态联动。
+
+安全约束：Bearer Token 通过实例凭证文件读取并经 curl --config 临时文件传递，不进命令行参数/日志；datasources 仅输出非敏感字段；依赖 jq（可通过 deps base 获取）；工具按 deps 约定顺序查找（OTOOLKIT_DEPS_DIR → home/deps → GFTB_DEPS_DIR → PATH）。
+
+生态联动：related --json 列出 prometheus/k8s/linux/deps 及安装状态；离线依赖见 https://github.com/otoolkit/deps/releases/tag/v0.1.0 。
+
+后续：数据源健康检查、面板导出与字段级权限审计。

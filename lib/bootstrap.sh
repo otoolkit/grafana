@@ -28,6 +28,7 @@ if ! load_shellkit "$GFTB_ROOT" "$GFTB_HOME"; then
 fi
 
 . "$GFTB_ROOT/lib/grafana.sh"
+. "$GFTB_ROOT/lib/grafana_query.sh"
 . "$GFTB_ROOT/lib/registry.sh"
 
 if ! declare -F _t >/dev/null 2>&1; then
