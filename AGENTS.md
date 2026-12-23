@@ -36,7 +36,7 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 - 凭证不得进入命令行参数、日志、报告、AI 输出；实例配置只存凭证文件引用，不 `source`。
 - Bash 3.2：禁 `declare -A` / `local -n` / `mapfile` / `${v^^}` / `[[ -v ]]`；
   空数组写 `${arr[@]+"${arr[@]}"}`；管道中不用 `head` / `grep -q`。
-- 当前 v0.2.0：在通用骨架之上已实现 Grafana HTTP API 只读诊断命令与 OToolkit 生态联动（related）。
+- 当前 v0.3.0：在 0.2.0 只读诊断基础上已实现数据源健康检查、仪表盘导出与角色权限审计。
 
 ## 交付前自检
 
@@ -55,4 +55,4 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 
 已实现：公共层、实例配置、info/ping/health、Bearer Token 安全请求、status/datasources/dashboards/rules/orgs/users/folders、数据源敏感字段过滤、related 生态联动、速查/AI/扩展/嵌入。
 
-后续：数据源健康检查、面板导出与字段级权限审计。
+0.3.0 新增：datasource-health、export、permissions。

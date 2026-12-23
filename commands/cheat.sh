@@ -77,6 +77,8 @@ grafanatoolbox datasources --json
 grafanatoolbox dashboards --json
 grafanatoolbox rules --json
 grafanatoolbox users --json
+grafanatoolbox permissions --json
+grafanatoolbox datasource-health Prometheus --json
 EOF
       ;;
     related)

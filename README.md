@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Grafana 运维工具箱。
 
-> 当前版本 **0.2.0**：新增 Grafana HTTP API 领域命令（status/datasources/dashboards/rules/orgs/users/folders），支持 Bearer Token 凭证安全请求、数据源敏感字段过滤与 OToolkit 生态联动。
+> 当前版本 **0.3.0**：在 0.2.0 只读诊断基础上新增数据源健康检查（datasource-health）、仪表盘导出（export）与组织角色权限审计（permissions）。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -32,6 +32,10 @@
     ./bin/grafanatoolbox folders --json
     ./bin/grafanatoolbox related --json
 
+    ./bin/grafanatoolbox datasource-health Prometheus --json
+    ./bin/grafanatoolbox export UID -o /tmp/dashboard.json
+    ./bin/grafanatoolbox permissions --json
+
 ## 命令
 
 | 命令 | 说明 |
@@ -53,6 +57,9 @@
 | `users [-i NAME] [--json]` | 列出当前组织用户 |
 | `folders [--limit N] [--json]` | 列出文件夹 |
 | `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
+| `datasource-health NAME_OR_UID [--json]` | 检查数据源健康状态（只读） |
+| `export UID [-o FILE] [--json]` | 导出仪表盘 JSON（可写本地文件） |
+| `permissions [--json]` | 组织用户与角色权限审计（只读） |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
 | `api` | 打印公开 API |
@@ -63,6 +70,7 @@
 - 若配置了实例凭证文件，第一行作为 Bearer Token，通过 `curl --config` 临时文件（600 权限，用后删除）传递，不出现在命令行参数与日志中。
 - `datasources` 只输出 name/type/url/uid/isDefault/readOnly 字段，不返回 password/basicAuthPassword/secureJsonData 等敏感字段。
 - 依赖 `jq` 解析 JSON；工具查找顺序遵循 deps 约定：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `GFTB_DEPS_DIR/bin` → `PATH`。
+- `datasource-health` 先查数据源清单再调用健康接口，不输出敏感字段；`export -o FILE` 将仪表盘 JSON 写入本地文件；`permissions` 仅汇总组织用户角色与 admin 登录名，不返回凭据。
 
 ## 与 OToolkit 生态联动
 
@@ -75,7 +83,9 @@
 1. 实例体检：`status --json` 查看数据库/版本/commit，`datasources --json` 核对 Prometheus 数据源。
 2. 资产盘点：`dashboards --json` + `folders --json` 列出看板与目录，`rules --json` 盘点告警规则。
 3. 权限巡检：`orgs --json` 与 `users --json` 核对组织与成员角色。
-4. 生态联动：`related --json` 给出 prometheus/k8s/linux/deps 联动建议。
+4. 健康与导出：`datasource-health Prometheus --json` 检查数据源连通性，`export UID -o dashboard.json` 导出看板。
+5. 权限审计：`permissions --json` 输出用户数、Admin/Editor/Viewer 数量与 admin 登录名。
+6. 生态联动：`related --json` 给出 prometheus/k8s/linux/deps 联动建议。
 
 ## 实例配置
 

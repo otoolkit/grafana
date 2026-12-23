@@ -63,6 +63,9 @@ ai_recipes() {
 告警规则	grafanatoolbox rules --json	规则清单
 组织用户	grafanatoolbox orgs --json / users --json	组织与成员角色
 生态联动	grafanatoolbox related --json	prometheus/k8s/linux/deps
+数据源健康	grafanatoolbox datasource-health NAME_OR_UID --json	解析数据源并检查健康
+仪表盘导出	grafanatoolbox export UID -o FILE	导出 JSON 到文件或 stdout
+权限审计	grafanatoolbox permissions --json	用户角色统计与 admin 列表
 EOF
   return 0
 }
