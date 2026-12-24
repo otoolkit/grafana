@@ -62,7 +62,7 @@ _gftb_inst_add() {
   grafana_instance_valid_name "$__name" || { log_error "实例名非法: $__name"; return "$SK_USAGE"; }
   __dir=$(grafana_instance_dir) || return $?
   __file=$(grafana_instance_file "$__name") || { log_error "实例名非法: $__name"; return "$SK_USAGE"; }
-  if [ -e "$__file" ] && [ "${__inst_force:-}" != "1" ]; then log_error "实例已存在: $__name（加 --force 覆盖）"; return "$SK_PRECOND"; fi
+  if [ -e "$__file" ] && [ "${__inst_force:-}" != "1" ]; then log_error "实例已存在: ${__name}（加 --force 覆盖）"; return "$SK_PRECOND"; fi
   local __v_engine="grafana"
   local __v_env="${__inst_env:-}"
   local __v_url="${__inst_url:-http://127.0.0.1:3000}"

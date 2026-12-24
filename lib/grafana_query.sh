@@ -56,7 +56,7 @@ grafana_http_get() {
   else
     __out=$(run_timeout "${GFTB_QUERY_TIMEOUT:-10}" "$__bin" -fsS --max-time 8 "$__url" 2>/dev/null) || __rc=$?
   fi
-  [ "$__rc" -eq 0 ] || { log_error "Grafana 请求失败: $__url（rc=$__rc）"; return "$SK_NET"; }
+  [ "$__rc" -eq 0 ] || { log_error "Grafana 请求失败: ${__url}（rc=${__rc}）"; return "$SK_NET"; }
   printf '%s' "$__out"
   return 0
 }
