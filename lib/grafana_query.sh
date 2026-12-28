@@ -40,17 +40,30 @@ grafana_http_get() {
   local __url=${1:-} __bin="" __cfg="" __token="" __out="" __rc=0
   [ -n "$__url" ] || return "$SK_USAGE"
   __bin=$(grafana_which "$(grafana_conf GFTB_CLIENT curl)") || { log_error "缺少工具: curl"; return "$SK_PRECOND"; }
+  local __auth=""
   if [ -n "${GFTB_I_CRED:-}" ]; then
     [ -r "$GFTB_I_CRED" ] || { log_error "凭证文件不可读: $GFTB_I_CRED"; return "$SK_PRECOND"; }
     __token=$(head -n 1 "$GFTB_I_CRED" 2>/dev/null | tr -d '\r\n')
     case "$__token" in
       '' | *\"* | *$'\n'*) log_error "凭证文件格式无效"; return "$SK_PRECOND" ;;
     esac
+    # 第一行含冒号视为 user:password → Basic 认证（Server Admin 的 orgs 等接口需要）；
+    # 否则按 Bearer Token 处理。
+    case "$__token" in
+      *:*)
+        if ! __auth=$(printf '%s' "$__token" | base64 2>/dev/null | tr -d '\r\n'); then
+          log_error "缺少 base64，无法生成 Basic 认证头"
+          return "$SK_PRECOND"
+        fi
+        __auth="Authorization: Basic $__auth"
+        ;;
+      *) __auth="Authorization: Bearer $__token" ;;
+    esac
   fi
-  if [ -n "$__token" ]; then
+  if [ -n "$__auth" ]; then
     __cfg=$(mktemp "${TMPDIR:-/tmp}/gftb-curl.XXXXXX") || return "$SK_ERR"
     chmod 600 "$__cfg"
-    printf 'header = "Authorization: Bearer %s"\n' "$__token" >"$__cfg"
+    printf 'header = "%s"\n' "$__auth" >"$__cfg"
     __out=$(run_timeout "${GFTB_QUERY_TIMEOUT:-10}" "$__bin" -fsS --max-time 8 --config "$__cfg" "$__url" 2>/dev/null) || __rc=$?
     rm -f "$__cfg"
   else

@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Grafana 运维工具箱。
 
-> 当前版本 **0.3.0**：在 0.2.0 只读诊断基础上新增数据源健康检查（datasource-health）、仪表盘导出（export）与组织角色权限审计（permissions）。
+> 当前版本 **0.3.1**：在 0.2.0 只读诊断基础上新增数据源健康检查（datasource-health）、仪表盘导出（export）与组织角色权限审计（permissions）。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -67,7 +67,7 @@
 ## 安全约定
 
 - 新命令均为只读 HTTP API 查询，不修改 Grafana 配置。
-- 若配置了实例凭证文件，第一行作为 Bearer Token，通过 `curl --config` 临时文件（600 权限，用后删除）传递，不出现在命令行参数与日志中。
+- 若配置了实例凭证文件，第一行作为 Bearer Token（若为 `user:password` 形式则使用 Basic 认证，可访问 `orgs` 等需要 Grafana Server Admin 的接口），通过 `curl --config` 临时文件（600 权限，用后删除）传递，不出现在命令行参数与日志中。
 - `datasources` 只输出 name/type/url/uid/isDefault/readOnly 字段，不返回 password/basicAuthPassword/secureJsonData 等敏感字段。
 - 依赖 `jq` 解析 JSON；工具查找顺序遵循 deps 约定：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `GFTB_DEPS_DIR/bin` → `PATH`。
 - `datasource-health` 先查数据源清单再调用健康接口，不输出敏感字段；`export -o FILE` 将仪表盘 JSON 写入本地文件；`permissions` 仅汇总组织用户角色与 admin 登录名，不返回凭据。
